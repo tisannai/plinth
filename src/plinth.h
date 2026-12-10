@@ -2126,6 +2126,17 @@ plsr_s plss_ref( plcm_t plcm );
 
 
 /**
+ * @brief Copy plss to memory.
+ *
+ * @param plcm Plcm handle.
+ * @param copy Pointer to memory of copy.
+ *
+ * @return Size of copied string.
+ */
+pl_size_t plss_copy_to( plcm_t plcm, char* copy );
+
+
+/**
  * @brief Is plss string empty?
  *
  * @param plcm Plcm handle.

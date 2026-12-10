@@ -1882,6 +1882,13 @@ plsr_s plss_ref( plcm_t plcm )
 }
 
 
+pl_size_t plss_copy_to( plcm_t plcm, char* copy )
+{
+    memcpy( copy, plss_string( plcm ), plss_length( plcm ) + 1 );
+    return plss_length( plcm );
+}
+
+
 pl_bool_t plss_is_empty( plcm_t plcm )
 {
     return ( plcm_used( plcm ) == 0 );

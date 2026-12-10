@@ -599,6 +599,8 @@ void test_plcm( void )
     sr = plss_ref( &plcm );
     TEST_ASSERT_EQUAL( 10, sr.length );
     TEST_ASSERT( strcmp( s1, sr.string ) == 0 );
+    plss_copy_to( &plcm, mem );
+    TEST_ASSERT( strcmp( plss_string( &plcm), mem ) == 0 );
     plcm_del( &plcm );
 
     /* Test plcm_use_plam. */

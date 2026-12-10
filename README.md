@@ -722,6 +722,7 @@ Function listing:
 * `plss_string` : String in plcm.
 * `plss_length` : String length in plcm.
 * `plss_ref` : String in plcm.
+* `plss_copy_to` : Copy plss to memory.
 * `plss_is_empty` : Is plss string empty?
 * `plsr_from_plcm` : Create plsr from plcm.
 * `plsr_from_string` : Create plsr from c-string.
