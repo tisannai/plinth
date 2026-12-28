@@ -1653,6 +1653,17 @@ pl_none plcm_reset( plcm_t plcm );
 
 
 /**
+ * @brief Reset used data to saved state.
+ *
+ * @param plcm  Plcm handle.
+ * @param state Handle to saved state.
+ *
+ * @return None.
+ */
+pl_none plcm_reset_to( plcm_t plcm, plcm_t state );
+
+
+/**
  * @brief Reset used data to zero and clear data.
  *
  * @param plcm Plcm handle.
@@ -2294,6 +2305,17 @@ char plsr_index( plsr_s plsr, pl_pos_t index );
  * @return Plsr.
  */
 plsr_s plsr_range( plsr_s plsr, pl_size_t start, pl_size_t end );
+
+
+/**
+ * @brief Copy plsr to memory.
+ *
+ * @param plsr Plsr handle.
+ * @param copy Pointer to memory of copy.
+ *
+ * @return Size of copied string.
+ */
+pl_size_t plsr_copy_to( plsr_s plsr, char* copy );
 
 
 

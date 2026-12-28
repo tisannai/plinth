@@ -570,6 +570,7 @@ void test_plcm( void )
     plcm_s    shadow;
     pl_pos_t  pos;
     pl_t      data;
+    plcm_s    state;
 
     s1 = "testing...";
 
@@ -600,12 +601,13 @@ void test_plcm( void )
     TEST_ASSERT_EQUAL( 10, sr.length );
     TEST_ASSERT( strcmp( s1, sr.string ) == 0 );
     plss_copy_to( &plcm, mem );
-    TEST_ASSERT( strcmp( plss_string( &plcm), mem ) == 0 );
+    TEST_ASSERT( strcmp( plss_string( &plcm ), mem ) == 0 );
     plcm_del( &plcm );
 
     /* Test plcm_use_plam. */
     plam_use( &plam, mem, 1024 );
     plcm_use_plam( &plcm, &plam, 4 );
+    state = plcm;
     TEST_ASSERT_EQUAL( 0, plcm_debt( &plcm ) );
     plss_reformat_string( &plcm, "%s", s1 );
     TEST_ASSERT_EQUAL( 1, plcm_debt( &plcm ) );
@@ -613,7 +615,7 @@ void test_plcm( void )
     plcm_reset( &plcm );
     s2 = plcm_get_ref( &plcm, 10 );
     TEST_ASSERT( strcmp( s1, plss_string( &plcm ) ) == 0 );
-    plcm_reset( &plcm );
+    plcm_reset_to( &plcm, &state );
     plcm_store( &plcm, s1, 10 );
     TEST_ASSERT( strcmp( s1, plss_string( &plcm ) ) == 0 );
     TEST_ASSERT_EQUAL( 12, plcm_size( &plcm ) );
@@ -935,6 +937,7 @@ void test_plsr( void )
     char*  s1;
     char*  s2;
     plsr_s sr;
+    char   s3[ 128 ];
 
     s1 = "testing...";
     sr = plsr_from_string( s1 );
@@ -975,6 +978,11 @@ void test_plsr( void )
     s1 = "";
     sr = plsr_from_string( s1 );
     TEST_ASSERT_EQUAL( pl_true, plsr_is_empty( sr ) );
+
+    s1 = "testing...";
+    sr = plsr_from_string( s1 );
+    plsr_copy_to( sr, s3 );
+    TEST_ASSERT_EQUAL( pl_true, plsr_compare_n( sr, plsr_from_string( s3 ), 8 ) );
 }
 
 

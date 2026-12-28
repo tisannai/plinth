@@ -682,6 +682,7 @@ Function listing:
 * `plcm_terminate` : Set terminating value after used data.
 * `plcm_terminate_ptr` : Set terminating value after used data for pointers.
 * `plcm_reset` : Reset used data to zero.
+* `plcm_reset_to` : Reset used data to saved state.
 * `plcm_clear` : Reset used data to zero and clear data.
 * `plcm_used` : Used memory size.
 * `plcm_used_ptr` : Used memory size as pointer count.
@@ -737,6 +738,7 @@ Function listing:
 * `plsr_next_line` : Return next line content, without the terminating newline.
 * `plsr_index` : Return char at index.
 * `plsr_range` : Return range of plsr.
+* `plsr_copy_to` : Copy plsr to memory.
 * `plit_make` : Make a Value Range Iterator.
 * `plit_range` : Make a Value Range Iterator from range.
 * `plit_step` : Step iterator and return true when not done.

@@ -1278,6 +1278,12 @@ pl_none plcm_reset( plcm_t plcm )
 }
 
 
+pl_none plcm_reset_to( plcm_t plcm, plcm_t state )
+{
+    plcm->used = state->used;
+}
+
+
 pl_none plcm_clear( plcm_t plcm )
 {
     plcm->used = 0;
@@ -2049,6 +2055,13 @@ plsr_s plsr_range( plsr_s plsr, pl_size_t start, pl_size_t end )
     ret.length = end - start;
     ret.string = &plsr.string[ start ];
     return ret;
+}
+
+
+pl_size_t plsr_copy_to( plsr_s plsr, char* copy )
+{
+    memcpy( copy, plsr_string( plsr ), plsr_length( plsr ) + 1 );
+    return plsr_length( plsr );
 }
 
 
