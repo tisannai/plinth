@@ -15,6 +15,26 @@ static int plcm_find_compare( pl_size_t size, const pl_t a, const pl_t b )
 }
 
 
+pl_size_t pooled_plcm_size = 128;
+
+static pl_none pooled_plcm_alloc( pl_t env, pl_t _plcm, pl_t unused )
+{
+    plcm_t    plcm;
+    pl_size_p size;
+
+    plcm = _plcm;
+    size = env;
+    plcm_new( plcm, *size );
+}
+
+static pl_none pooled_plcm_free( pl_t env, pl_t _plcm, pl_t unused )
+{
+    plcm_t plcm;
+    plcm = _plcm;
+    plcm_del( plcm );
+}
+
+
 void test_basic( void )
 {
     plam_s plam;
@@ -695,6 +715,8 @@ void test_plcm( void )
     plcm_empty_ptr( &plcm, 4 );
 
     plcm_store_ptr( &plcm, s1 );
+    s3 = plcm_last_ptr( &plcm );
+    TEST_ASSERT( strcmp( s1, s3 ) == 0 );
     s3 = plcm_pop_ptr( &plcm );
     TEST_ASSERT( strcmp( s1, s3 ) == 0 );
 
@@ -1429,7 +1451,7 @@ void test_plld( void )
     ss[ 3 ] = "text3";
     ss[ 4 ] = "text4";
 
-    /* sequence 1 */
+    /* Sequence 1 */
     plbm_new( &plbm, 128 * node_size, node_size );
     plld = plld_init( &plbm );
     plld_push( &plld, ss[ 2 ] );
@@ -1451,7 +1473,7 @@ void test_plld( void )
     TEST_ASSERT_EQUAL( NULL, node );
 
 
-    /* sequence 2. Same as sequence 1, but with different coverage
+    /* Sequence 2. Same as sequence 1, but with different coverage
        goals. */
     plbm_new( &plbm, 128 * node_size, node_size );
     plld = plld_init( &plbm );
@@ -1638,4 +1660,76 @@ void test_pllu( void )
     TEST_ASSERT( strcmp( ss[ 2 ], *(char**)pllu_cursor_item( &cursor ) ) == 0 );
 
     plbm_del( &plbm );
+}
+
+
+void test_plam_pool( void )
+{
+    plam_pool_s pool;
+    plui_s      alloc;
+    plui_s      free;
+    plcm_t      plcm_0;
+    plcm_t      plcm_1;
+
+    char* s0;
+    char* s1;
+
+    s0 = "string 0";
+    s1 = "string 1";
+
+
+    /* Test with active alloc and free. */
+
+    plui_init( &alloc, &pooled_plcm_size, pooled_plcm_alloc );
+    plui_init( &free, &pooled_plcm_size, pooled_plcm_free );
+
+    plam_pool_new( &pool, 4, sizeof( plcm_s ), &alloc, &free );
+
+    plcm_0 = plam_pool_get( &pool );
+    plcm_1 = plam_pool_get( &pool );
+
+    plss_append_string( plcm_0, "string 0" );
+    plss_append_string( plcm_1, "string 1" );
+
+    TEST_ASSERT( strcmp( s0, plss_string( plcm_0 ) ) == 0 );
+    TEST_ASSERT( strcmp( s1, plss_string( plcm_1 ) ) == 0 );
+
+    plam_pool_put( &pool, plcm_0 );
+    plam_pool_put( &pool, plcm_1 );
+
+    plcm_0 = plam_pool_get( &pool );
+    plcm_1 = plam_pool_get( &pool );
+
+    TEST_ASSERT( strcmp( s1, plss_string( plcm_0 ) ) == 0 );
+    TEST_ASSERT( strcmp( s0, plss_string( plcm_1 ) ) == 0 );
+
+    plam_pool_del( &pool );
+
+
+    /* Test with inactive alloc and free. */
+
+    plam_pool_new( &pool, 4, sizeof( plcm_s ), NULL, NULL );
+
+    plcm_0 = plam_pool_get( &pool );
+    plcm_new( plcm_0, 16 );
+
+    plcm_1 = plam_pool_get( &pool );
+    plcm_new( plcm_1, 16 );
+
+    plss_append_string( plcm_0, "string 0" );
+    plss_append_string( plcm_1, "string 1" );
+
+    TEST_ASSERT( strcmp( s0, plss_string( plcm_0 ) ) == 0 );
+    TEST_ASSERT( strcmp( s1, plss_string( plcm_1 ) ) == 0 );
+
+    plam_pool_put( &pool, plcm_0 );
+    plam_pool_put( &pool, plcm_1 );
+
+    plcm_0 = plam_pool_get( &pool );
+    plcm_1 = plam_pool_get( &pool );
+
+    TEST_ASSERT( strcmp( s1, plss_string( plcm_0 ) ) == 0 );
+    TEST_ASSERT( strcmp( s0, plss_string( plcm_1 ) ) == 0 );
+
+    plam_pool_del( &pool );
 }

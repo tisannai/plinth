@@ -267,7 +267,8 @@ plsr_s pl_alloc_plsr( plsr_s plsr )
     char* str;
     str = pl_alloc_only( plsr_length( plsr ) + 1 );
     if ( str ) {
-        pl_memcopy( str, plsr_string( plsr ), plsr_length( plsr ) + 1 );
+        pl_memcopy( str, plsr_string( plsr ), plsr_length( plsr ) );
+        str[ plsr_length( plsr ) ] = 0;
         return plsr_from_string_and_length( str, plsr_length( plsr ) );
     } else {
         return plsr_null(); /* GCOV_EXCL_LINE */
@@ -683,6 +684,86 @@ pl_size_t plam_node_capacity( plam_t plam )
 pl_bool_t plam_is_empty( plam_t plam )
 {
     return ( plam->node == NULL );
+}
+
+
+pl_none plam_pool_new( plam_pool_t pool,
+                       pl_size_t   count,
+                       pl_size_t   size,
+                       plui_t      alloc,
+                       plui_t      free )
+{
+    plam_new( &pool->plam, ( count * ( sizeof( pl_t ) + size ) ) + sizeof( pl_node_s ) );
+    pool->size = size;
+    pool->link = NULL;
+    if ( alloc ) {
+        pool->alloc = *alloc;
+        pool->alloc_do = pl_true;
+    } else {
+        pool->alloc_do = pl_false;
+    }
+    if ( free ) {
+        pool->free = *free;
+        pool->free_do = pl_true;
+    } else {
+        pool->free_do = pl_false;
+    }
+}
+
+
+pl_t plam_pool_get( plam_pool_t pool )
+{
+    plam_pool_item_t item;
+
+    if ( pool->link ) {
+        item = pool->link;
+        pool->link = item->link;
+        return item->user;
+    } else {
+        item = plam_get( &pool->plam, sizeof( pl_t ) + pool->size );
+        item->link = NULL;
+        if ( pool->alloc_do ) {
+            plui_do( &pool->alloc, item->user, NULL );
+        }
+        return item->user;
+    }
+}
+
+
+pl_none plam_pool_put( plam_pool_t pool, pl_t user )
+{
+    plam_pool_item_t item;
+    item = ( user - sizeof( pl_t ) );
+    item->link = pool->link;
+    pool->link = item;
+}
+
+
+pl_none plam_pool_del( plam_pool_t pool )
+{
+    if ( pool->free_do ) {
+
+        pl_node_t        node;
+        plam_pool_item_t item;
+        pl_size_t        item_data_count;
+        pl_size_t        item_size;
+
+        node = pool->plam.node;
+        item_size = ( sizeof( pl_t ) + pool->size );
+
+        while ( node ) {
+            item = (plam_pool_item_t)node->data;
+            item_data_count = 0;
+            while ( item_data_count < node->used ) {
+                plui_do( &pool->free, item->user, NULL );
+                item = item + item_size;
+                item_data_count += item_size;
+            }
+            node = node->prev;
+        }
+    }
+
+    plam_del( &pool->plam );
 }
 
 
@@ -1330,6 +1411,12 @@ pl_bool_t plcm_debt( plcm_t plcm )
 pl_t plcm_end( plcm_t plcm )
 {
     return plcm->data + plcm->used;
+}
+
+
+pl_t plcm_last_ptr( plcm_t plcm )
+{
+    return *( (pl_t*)( plcm->data + plcm->used - sizeof( pl_t ) ) );
 }
 
 

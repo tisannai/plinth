@@ -106,6 +106,16 @@ The complete chain of Nodes is deallocated with `plam_del()`.
 Debt. `plam_del()` can be safely called with all the allocation
 scenarios.
 
+Resource pooling can be performed with `plam`. Pooling means in this
+context that resources are allocated and initialized by Plam Pool.
+User Items are requested from pool and placed back to pool. The User
+Item should be returned to the pool in the same state it was original
+received from pool. The pool is created with `plam_pool_new`. User may
+provide `alloc` and `free` parameters as Universal Interfaces. When a
+fresh item is created, the `alloc` interface is activated. When pool
+is delete, with `plam_pool_del`, the items are delete with `free`
+interface activation.
+
 
 ## Block Memory Allocator
 
@@ -625,6 +635,10 @@ Function listing:
 * `plam_size` : Return node size.
 * `plam_node_capacity` : Return node capacity.
 * `plam_is_empty` : Is plam empty?
+* `plam_pool_new` : Create Plam Pool for user items.
+* `plam_pool_get` : Get user item from pool.
+* `plam_pool_put` : Put user item back to pool.
+* `plam_pool_del` : Delete Plam Pool.
 * `plbm_new` : Create plbm in heap (with debt).
 * `plbm_new_with_count` : Create plbm in heap with block count.
 * `plbm_use` : Initiate plbm to node (no debt for first node).
@@ -691,6 +705,7 @@ Function listing:
 * `plcm_data` : Return reference to data.
 * `plcm_debt` : Is plcm using debt?
 * `plcm_end` : Reference to end of data (after used).
+* `plcm_last_ptr` : Reference last pointer item.
 * `plcm_tail` : Reference of tail data.
 * `plcm_is_empty` : Is plcm empty?
 * `plcm_find_ptr` : Find pointer from plcm.

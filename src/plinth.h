@@ -422,6 +422,34 @@ pl_struct( pllu_cursor )
 };
 
 
+/**
+ * Pooled items in Plam.
+ *
+ */
+pl_struct( plam_pool )
+{
+    plam_s    plam;     /**< Pooler storage. */
+    pl_size_t size;     /**< Item size. */
+    pl_t      link;     /**< Free-list link. */
+    plui_s    alloc;    /**< Allocation action. */
+    pl_bool_t alloc_do; /**< Do allocation action? */
+    plui_s    free;     /**< De-allocation action. */
+    pl_bool_t free_do;  /**< Do de-allocation action? */
+};
+
+
+/**
+ * Pooled item in Plam.
+ *
+ */
+pl_struct( plam_pool_item )
+{
+    pl_t    link;      /**< Free-list link. */
+    uint8_t user[ 0 ]; /**< User data. */
+};
+
+
+
 
 /* ------------------------------------------------------------
  * Access macros with type abstraction.
@@ -898,6 +926,62 @@ pl_size_t plam_node_capacity( plam_t plam );
 pl_bool_t plam_is_empty( plam_t plam );
 
 
+/**
+ * @brief Create Plam Pool for user items.
+ *
+ * @param pool  Plam Pool.
+ * @param count Number of items per page.
+ * @param size  Size of user item.
+ * @param alloc Allocation callback (ui), or NULL.
+ * @param free  De-allocation callback (ui), or NULL.
+ *
+ * @return None.
+ */
+pl_none plam_pool_new( plam_pool_t pool,
+                       pl_size_t   count,
+                       pl_size_t   size,
+                       plui_t      alloc,
+                       plui_t      free );
+
+
+/**
+ * @brief Get user item from pool.
+ *
+ * User item is setup with alloc, if enabled.
+ *
+ * @param pool Plam Pool.
+ *
+ * @return Item.
+ */
+pl_t plam_pool_get( plam_pool_t pool );
+
+
+/**
+ * @brief Put user item back to pool.
+ *
+ * User item only enters free list. Item state should be the same as
+ * after alloc action.
+ *
+ * @param pool Plam Pool.
+ * @param user User item.
+ *
+ * @return None.
+ */
+pl_none plam_pool_put( plam_pool_t pool, pl_t user );
+
+
+/**
+ * @brief Delete Plam Pool.
+ *
+ * User items are de-allocated with free, if enabled.
+ *
+ * @param pool Plam Pool.
+ *
+ * @return None.
+ */
+pl_none plam_pool_del( plam_pool_t pool );
+
+
 
 /* ------------------------------------------------------------
  * Block Memory Allocator:
@@ -1091,17 +1175,6 @@ pl_none plbm_clear( plbm_t plbm );
 
 
 /**
- * @brief
- *
- * @param plbm
- * @param data
- *
- * @return
- */
-
-
-
-/**
  * @brief Get allocation from plbm and store the data with block size.
  *
  * @param plbm Plbm handle.
@@ -1110,9 +1183,6 @@ pl_none plbm_clear( plbm_t plbm );
  * @return Pointer to stored data.
  */
 pl_t plbm_store( plbm_t plbm, const pl_t data );
-
-
-
 
 
 /**
@@ -1741,6 +1811,16 @@ pl_bool_t plcm_debt( plcm_t plcm );
  * @return Reference to end.
  */
 pl_t plcm_end( plcm_t plcm );
+
+
+/**
+ * @brief Reference last pointer item.
+ *
+ * @param plcm Plcm handle.
+ *
+ * @return Reference to last ptr.
+ */
+pl_t plcm_last_ptr( plcm_t plcm );
 
 
 /**
